@@ -7,7 +7,11 @@ extends CharacterBody3D
 
 var gravity := ProjectSettings.get_setting("physics/3d/default_gravity")
 
-@onready var anim = $AnimationPlayer if has_node("AnimationPlayer") else null
+@onready var anim: AnimationPlayer = null
+
+func _ready():
+    if has_node("AnimationPlayer"):
+        anim = $AnimationPlayer
 
 func _physics_process(delta):
     if not is_on_floor():
@@ -35,6 +39,6 @@ func _physics_process(delta):
     if anim:
         anim.speed_scale = 1.0 + (1.0 if sprinting else 0.0)
         if velocity.length() > 0.1:
-            anim.play("run" if has_animation("run") else "idle")
+            anim.play("run")
         else:
             anim.play("idle")

@@ -6,11 +6,11 @@ extends CharacterBody3D
 @export var damage := 15
 @export var move_speed := 3.5
 
-var player: Node3D
+var player: Node3D = null
 var gravity := ProjectSettings.get_setting("physics/3d/default_gravity")
 var state := "patrol"
 var last_attack := 0.0
-var patrol_points: Array = []
+var patrol_points: Array[Vector3] = []
 var patrol_index := 0
 
 func _ready():
