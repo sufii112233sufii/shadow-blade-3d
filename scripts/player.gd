@@ -17,7 +17,7 @@ func _physics_process(delta):
     if not is_on_floor():
         velocity.y -= gravity * delta
 
-    var input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+    var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
     var sprinting = Input.is_key_pressed(KEY_SHIFT)
     var cur_speed = sprint_speed if sprinting else speed
 
