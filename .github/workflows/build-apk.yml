@@ -3,6 +3,8 @@ name: Build Android APK (Godot)
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -18,12 +20,59 @@ jobs:
           use-dotnet: false
           include-templates: true
 
-      - name: Export Android APK
+      - name: Prepare Android Signing Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         run: |
-          mkdir -p build
-          godot --headless --export-release "Android" build/shadow-blade.apk
+          mkdir -p build .keystore
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > .keystore/release.jks
+            KEYSTORE_USER="${ANDROID_KEYSTORE_ALIAS:-shadowblade}"
+            KEYSTORE_PASS="$ANDROID_KEYSTORE_PASS"
+          else
+            KEYSTORE_USER="shadowblade"
+            KEYSTORE_PASS="ShadowBladeCI2026!"
+            keytool -genkeypair -v \
+              -keystore .keystore/release.jks \
+              -alias "$KEYSTORE_USER" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
+              -dname "CN=Shadow Blade 3D, OU=Mobile, O=Sufii, L=Lahore, S=Punjab, C=PK"
+          fi
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$PWD/.keystore/release.jks" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KEYSTORE_USER" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KEYSTORE_PASS" >> "$GITHUB_ENV"
 
-      - name: Upload APK artifact
+      - name: Import and Validate Godot Project
+        run: |
+          godot --headless --import --quit
+
+      - name: Export Signed Android APK
+        run: |
+          godot --headless --export-release "Android" build/shadow-blade.apk
+          APKSIGNER=$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner | sort -V | tail -n 1)
+          ZIPALIGN=$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools" -name zipalign | sort -V | tail -n 1)
+          echo "Using apksigner: $APKSIGNER"
+          if ! "$APKSIGNER" verify build/shadow-blade.apk; then
+            echo "Re-aligning and signing APK with apksigner..."
+            "$ZIPALIGN" -p -f 4 build/shadow-blade.apk build/shadow-blade-aligned.apk
+            mv build/shadow-blade-aligned.apk build/shadow-blade.apk
+            "$APKSIGNER" sign \
+              --ks "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH" \
+              --ks-key-alias "$GODOT_ANDROID_KEYSTORE_RELEASE_USER" \
+              --ks-pass "pass:$GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD" \
+              --key-pass "pass:$GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD" \
+              build/shadow-blade.apk
+          fi
+          "$APKSIGNER" verify --verbose --print-certs build/shadow-blade.apk
+
+      - name: Clean temporary keystore
+        if: always()
+        run: rm -rf .keystore
+
+      - name: Upload Signed APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: shadow-blade-apk

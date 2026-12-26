@@ -1,0 +1,142 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy.gd" id="1_enemy"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_enemy"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_torso"]
+size = Vector3(0.62, 0.76, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_armor"]
+resource_local_to_scene = true
+albedo_color = Color(0.24, 0.06, 0.1, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_head"]
+size = Vector3(0.42, 0.42, 0.42)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dark"]
+albedo_color = Color(0.11, 0.05, 0.08, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+size = Vector3(0.3, 0.08, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_red_glow"]
+albedo_color = Color(1, 0.18, 0.24, 1)
+emission_enabled = true
+emission = Color(1, 0.12, 0.18, 1)
+emission_energy_multiplier = 2.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_horn"]
+size = Vector3(0.08, 0.22, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gold"]
+albedo_color = Color(0.85, 0.65, 0.2, 1)
+metallic = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_limb"]
+size = Vector3(0.2, 0.64, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_blade"]
+size = Vector3(0.05, 0.08, 1.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hp_bg"]
+size = Vector3(0.96, 0.11, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hp_bg"]
+shading_mode = 0
+albedo_color = Color(0.08, 0.08, 0.12, 0.85)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hp_fill"]
+size = Vector3(0.9, 0.075, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hp_fill"]
+shading_mode = 0
+albedo_color = Color(0.96, 0.18, 0.28, 1)
+
+[node name="Enemy" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 11
+script = ExtResource("1_enemy")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_enemy")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Torso" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0)
+mesh = SubResource("BoxMesh_torso")
+surface_material_override/0 = SubResource("StandardMaterial3D_armor")
+
+[node name="Head" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+mesh = SubResource("BoxMesh_head")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark")
+
+[node name="Visor" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.64, -0.2)
+mesh = SubResource("BoxMesh_visor")
+surface_material_override/0 = SubResource("StandardMaterial3D_red_glow")
+
+[node name="HornLeft" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(0.92388, 0.382683, 0, -0.382683, 0.92388, 0, 0, 0, 1, -0.18, 1.88, -0.05)
+mesh = SubResource("BoxMesh_horn")
+surface_material_override/0 = SubResource("StandardMaterial3D_gold")
+
+[node name="HornRight" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(0.92388, -0.382683, 0, 0.382683, 0.92388, 0, 0, 0, 1, 0.18, 1.88, -0.05)
+mesh = SubResource("BoxMesh_horn")
+surface_material_override/0 = SubResource("StandardMaterial3D_gold")
+
+[node name="LeftArm" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.43, 1.3, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals/LeftArm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+mesh = SubResource("BoxMesh_limb")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark")
+
+[node name="SwordArm" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.43, 1.3, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals/SwordArm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+mesh = SubResource("BoxMesh_limb")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark")
+
+[node name="KatanaBlade" type="MeshInstance3D" parent="Visuals/SwordArm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, -0.44, -0.56)
+mesh = SubResource("BoxMesh_blade")
+surface_material_override/0 = SubResource("StandardMaterial3D_red_glow")
+
+[node name="LeftLeg" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0.64, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals/LeftLeg"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0)
+mesh = SubResource("BoxMesh_limb")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark")
+
+[node name="RightLeg" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.64, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals/RightLeg"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0)
+mesh = SubResource("BoxMesh_limb")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark")
+
+[node name="HealthBarRoot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+
+[node name="BarBG" type="MeshInstance3D" parent="HealthBarRoot"]
+mesh = SubResource("BoxMesh_hp_bg")
+surface_material_override/0 = SubResource("StandardMaterial3D_hp_bg")
+
+[node name="BarFill" type="MeshInstance3D" parent="HealthBarRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+mesh = SubResource("BoxMesh_hp_fill")
+surface_material_override/0 = SubResource("StandardMaterial3D_hp_fill")
